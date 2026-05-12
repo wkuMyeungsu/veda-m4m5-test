@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VEDA M4/M5 시험 대비 사이트</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: #fff;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            text-align: center;
+        }
+        h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            background: #fff;
+            padding: 4px;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+        }
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Filter Chips */
+        .filters {
+            display: flex;
+            padding: 12px 16px;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+        }
+        .filters::-webkit-scrollbar { display: none; }
+        .chip {
+            padding: 6px 14px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .chip.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .progress-text { font-size: 0.8rem; font-weight: 700; color: var(--secondary); min-width: 45px; }
+
+        /* Card Container */
+        .card-wrapper {
+            perspective: 1000px;
+            flex: 1;
+            min-height: 320px;
+            margin-bottom: 24px;
+        }
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .card.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+        .card-back { transform: rotateY(180deg); }
+
+        .card-label { font-size: 0.75rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; text-transform: uppercase; }
+        .card-content { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.1rem; line-height: 1.5; font-weight: 500; }
+        .concept-box { 
+            margin-top: 16px; 
+            padding-top: 16px; 
+            border-top: 1px dashed var(--border); 
+            font-size: 0.85rem; 
+            color: var(--text-muted); 
+            text-align: left;
+            overflow-y: auto;
+            max-height: 150px;
+        }
+        .concept-title { font-weight: 800; color: var(--text); margin-bottom: 4px; display: block; }
+
+        /* Controls */
+        .controls { display: flex; gap: 12px; margin-top: auto; }
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-prev { background: #fff; color: var(--text); border: 1px solid var(--border); }
+        .btn-next { background: var(--primary); color: #fff; }
+        .btn-check { background: var(--success); color: #fff; }
+        .btn-wrong { background: var(--danger); color: #fff; }
+        
+        .hint-text { text-align: center; font-size: 0.8rem; color: var(--secondary); margin-top: 12px; font-weight: 500; }
+
+        /* Result View */
+        #result-view { display: none; text-align: center; padding: 40px 20px; }
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>VEDA M4/M5 EXAM PASS</h1>
+</header>
+
+<div class="tabs">
+    <div class="tab active" data-mode="flash">플래시카드</div>
+    <div class="tab" data-mode="test">셀프 테스트</div>
+</div>
+
+<div class="filters" id="filter-container">
+    <div class="chip active" data-filter="all">전체</div>
+    <div class="chip" data-filter="M4">M4 ARM</div>
+    <div class="chip" data-filter="M5">M5 Linux</div>
+</div>
+
+<main>
+    <div class="progress-container">
+        <div class="progress-track"><div class="progress-bar" id="pb"></div></div>
+        <div class="progress-text" id="pt">0 / 0</div>
+    </div>
+
+    <!-- Mode: Flashcards -->
+    <div id="flash-view">
+        <div class="card-wrapper">
+            <div class="card" id="main-card">
+                <div class="card-face card-front">
+                    <span class="card-label" id="card-front-label">QUESTION</span>
+                    <div class="card-content" id="card-front-text">데이터를 불러오는 중...</div>
+                    <div class="hint-text">터치하여 정답 확인</div>
+                </div>
+                <div class="card-face card-back">
+                    <span class="card-label">ANSWER & CONCEPT</span>
+                    <div class="card-content" id="card-back-text">-</div>
+                    <div class="concept-box">
+                        <span class="concept-title">💡 핵심 개념</span>
+                        <div id="card-concept-text">-</div>
+                    </div>
+                    <div class="hint-text">터치하여 질문으로 돌아가기</div>
+                </div>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="btn btn-prev" onclick="prevItem()">이전</button>
+            <button class="btn btn-next" onclick="nextItem()">다음</button>
+        </div>
+    </div>
+
+    <!-- Mode: Self Test -->
+    <div id="test-view" class="hidden">
+        <div class="card-wrapper" style="min-height: 250px;">
+            <div class="card-face" style="position: relative; box-shadow: none;">
+                <span class="card-label">EXAM QUESTION</span>
+                <div class="card-content" id="test-question-text">-</div>
+            </div>
+        </div>
+
+        <div id="test-answer-area" class="hidden" style="margin-bottom: 24px;">
+            <div class="card-face" style="position: relative; height: auto; border-color: var(--success); background: #f0fdf4;">
+                <span class="card-label" style="color: var(--success);">CORRECT ANSWER</span>
+                <div id="test-answer-text" style="font-weight: 700; margin-bottom: 12px;">-</div>
+                <div class="concept-box" style="margin-top: 0;">
+                    <span class="concept-title">💡 해설</span>
+                    <div id="test-concept-text">-</div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 16px; font-weight: 700;">맞았나요?</div>
+            <div class="controls" style="margin-top: 12px;">
+                <button class="btn btn-wrong" onclick="recordResult(false)">틀림</button>
+                <button class="btn btn-check" onclick="recordResult(true)">맞음</button>
+            </div>
+        </div>
+
+        <button id="show-answer-btn" class="btn btn-next" style="width: 100%;" onclick="showTestAnswer()">정답 확인</button>
+    </div>
+
+    <!-- Result View -->
+    <div id="result-view">
+        <div class="score-circle" id="final-score">0%</div>
+        <h2 id="result-title">수고하셨습니다!</h2>
+        <p id="result-desc" style="color: var(--text-muted); margin-bottom: 32px;">잠시 후 다시 도전해보세요.</p>
+        <button class="btn btn-next" style="width: 100%;" onclick="resetApp()">처음부터 다시하기</button>
+    </div>
+</main>
+
+<script src="data.js"></script>
+<script>
+    let currentMode = 'flash';
+    let currentFilter = 'all';
+    let items = [];
+    let currentIndex = 0;
+    let scores = [];
+
+    // Initialize
+    function init() {
+        applyFilter('all');
+        setupEventListeners();
+    }
+
+    function setupEventListeners() {
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                switchMode(tab.dataset.mode);
+            });
+        });
+
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                applyFilter(chip.dataset.filter);
+            });
+        });
+
+        document.getElementById('main-card').addEventListener('click', () => {
+            document.getElementById('main-card').classList.toggle('flipped');
+        });
+    }
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.getElementById('flash-view').classList.toggle('hidden', mode !== 'flash');
+        document.getElementById('test-view').classList.toggle('hidden', mode !== 'test');
+        document.getElementById('result-view').classList.add('hidden');
+        resetProgress();
+        renderItem();
+    }
+
+    function applyFilter(filter) {
+        currentFilter = filter;
+        if (filter === 'all') {
+            items = [...examData];
+        } else {
+            items = examData.filter(d => d.subject === filter);
+        }
+        // Shuffle
+        items.sort(() => Math.random() - 0.5);
+        resetProgress();
+        renderItem();
+    }
+
+    function resetProgress() {
+        currentIndex = 0;
+        scores = [];
+        document.getElementById('result-view').classList.add('hidden');
+        if (currentMode === 'flash') document.getElementById('flash-view').classList.remove('hidden');
+        if (currentMode === 'test') document.getElementById('test-view').classList.remove('hidden');
+    }
+
+    function updateProgress() {
+        const total = items.length;
+        const current = currentIndex + 1;
+        const percent = total > 0 ? (current / total) * 100 : 0;
+        document.getElementById('pb').style.width = `${percent}%`;
+        document.getElementById('pt').textContent = `${current} / ${total}`;
+    }
+
+    function renderItem() {
+        if (items.length === 0) return;
+        const item = items[currentIndex];
+        updateProgress();
+
+        if (currentMode === 'flash') {
+            document.getElementById('main-card').classList.remove('flipped');
+            document.getElementById('card-front-text').textContent = item.question;
+            document.getElementById('card-back-text').textContent = item.answer;
+            document.getElementById('card-concept-text').textContent = item.concept;
+            document.getElementById('card-front-label').textContent = `${item.subject} · ${item.category}`;
+        } else {
+            document.getElementById('test-question-text').textContent = item.question;
+            document.getElementById('test-answer-text').textContent = item.answer;
+            document.getElementById('test-concept-text').textContent = item.concept;
+            document.getElementById('test-answer-area').classList.add('hidden');
+            document.getElementById('show-answer-btn').classList.remove('hidden');
+        }
+    }
+
+    function nextItem() {
+        if (currentIndex < items.length - 1) {
+            currentIndex++;
+            renderItem();
+        } else {
+            showResults();
+        }
+    }
+
+    function prevItem() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderItem();
+        }
+    }
+
+    function showTestAnswer() {
+        document.getElementById('test-answer-area').classList.remove('hidden');
+        document.getElementById('show-answer-btn').classList.add('hidden');
+    }
+
+    function recordResult(isCorrect) {
+        scores.push(isCorrect);
+        nextItem();
+    }
+
+    function showResults() {
+        document.getElementById('flash-view').classList.add('hidden');
+        document.getElementById('test-view').classList.add('hidden');
+        document.getElementById('result-view').classList.remove('hidden');
+
+        if (currentMode === 'test') {
+            const correctCount = scores.filter(s => s).length;
+            const scorePercent = Math.round((correctCount / items.length) * 100);
+            document.getElementById('final-score').textContent = `${scorePercent}%`;
+            document.getElementById('result-title').textContent = scorePercent === 100 ? "완벽합니다! 🏆" : "조금 더 복습해볼까요?";
+            document.getElementById('result-desc').textContent = `${items.length}문제 중 ${correctCount}문제를 맞히셨습니다.`;
+        } else {
+            document.getElementById('final-score').textContent = "완료";
+            document.getElementById('result-title').textContent = "학습 완료! ✅";
+            document.getElementById('result-desc').textContent = "모든 카드를 훑어보셨습니다. 이제 셀프 테스트에 도전해보세요.";
+        }
+    }
+
+    function resetApp() {
+        applyFilter(currentFilter);
+    }
+
+    init();
+</script>
+
+</body>
+</html>
